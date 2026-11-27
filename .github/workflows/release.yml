@@ -186,8 +186,7 @@ jobs:
           OUTPUT="SonicRunner-LinuxFlatpak-${{ needs.version.outputs.version }}.flatpak"
 
           flatpak build-init --arch=x86_64 "$APP_DIR" "$APP_ID" \
-            org.freedesktop.Sdk 25.08 \
-            org.freedesktop.Platform 25.08
+            org.freedesktop.Sdk org.freedesktop.Platform 25.08
 
           mkdir -p \
             "$APP_DIR/files/opt/SonicRunner" \
@@ -309,7 +308,7 @@ jobs:
   # --- Collect everything into one GitHub Release -------------------------
   release:
     needs: [version, desktop-installer, linux-flatpak, desktop-legacy, android]
-    if: always() && startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     # The default GITHUB_TOKEN is read-only unless a job explicitly asks for
     # write access -- without this, release creation fails with "Resource
