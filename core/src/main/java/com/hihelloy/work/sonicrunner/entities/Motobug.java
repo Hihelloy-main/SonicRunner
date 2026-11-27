@@ -7,13 +7,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.hihelloy.work.sonicrunner.Assets;
 
-/** A ground enemy that walks toward the player and can be stomped for rings. */
 public class Motobug {
 
     private static final float SCALE = 4f;
     private static final float FRAME_TIME = 1f / 8f;
 
-    /** How long the telekinesis lift-and-obliterate animation takes. */
     private static final float DESTROY_DURATION = 0.5f;
     private static final float DESTROY_LIFT_HEIGHT = 220f;
     private static final float DESTROY_SPINS = 2f;
@@ -38,7 +36,6 @@ public class Motobug {
         this.runAnim.setPlayMode(Animation.PlayMode.LOOP);
     }
 
-    /** Grabbed by Silver's telekinesis: lifts into the air, spins, and fades out. */
     public void startDestruction() {
         if (beingDestroyed) return;
         beingDestroyed = true;

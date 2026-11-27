@@ -18,7 +18,6 @@ import com.hihelloy.work.sonicrunner.SonicRunner;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_HEIGHT;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_WIDTH;
 
-/** End-of-run screen: shows rings earned this run, rings lost, and the resulting total. */
 public class GameOverScreen extends ScreenAdapter {
 
     private final SonicRunner game;
@@ -28,11 +27,15 @@ public class GameOverScreen extends ScreenAdapter {
     private final SpriteBatch batch;
 
     private final int ringsThisRun;
-    private final int ringsLost;
+    private final boolean coop;
 
     private float elapsed = 0f;
 
-    public GameOverScreen(SonicRunner game, int ringsThisRun, int ringsLost) {
+    public GameOverScreen(SonicRunner game, int ringsThisRun) {
+        this(game, ringsThisRun, false);
+    }
+
+    public GameOverScreen(SonicRunner game, int ringsThisRun, boolean coop) {
         this.game = game;
         this.assets = game.getAssets();
         this.camera = new OrthographicCamera();
@@ -41,7 +44,7 @@ public class GameOverScreen extends ScreenAdapter {
         this.batch = new SpriteBatch();
 
         this.ringsThisRun = ringsThisRun;
-        this.ringsLost = ringsLost;
+        this.coop = coop;
     }
 
     @Override
@@ -49,7 +52,7 @@ public class GameOverScreen extends ScreenAdapter {
         elapsed += delta;
         boolean canRestart = elapsed >= 1f;
         if (canRestart && (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || Gdx.input.justTouched())) {
-            game.setScreen(new GameScreen(game));
+            game.setScreen(coop ? new CoopGameScreen(game) : new GameScreen(game));
             return;
         }
 
@@ -63,19 +66,19 @@ public class GameOverScreen extends ScreenAdapter {
         batch.begin();
 
         BitmapFont title = assets.font(96f);
-        title.draw(batch, "GAME OVER", 0, cy - 260, WORLD_WIDTH, Align.center, false);
+        title.draw(batch, coop ? "CO-OP GAME OVER" : "GAME OVER", 0, cy - 260, WORLD_WIDTH, Align.center, false);
 
         BitmapFont earnedFont = assets.font(64f);
         earnedFont.setColor(1f, 0.85f, 0.1f, 1f);
         earnedFont.draw(batch, "+" + ringsThisRun + " RINGS THIS RUN", 0, cy - 100, WORLD_WIDTH, Align.center, false);
         earnedFont.setColor(Color.WHITE);
 
-        if (ringsLost > 0) {
-            BitmapFont lostFont = assets.font(48f);
-            lostFont.setColor(1f, 0.4f, 0.3f, 1f);
-            lostFont.draw(batch, "-" + ringsLost + " RINGS LOST", 0, cy - 10, WORLD_WIDTH, Align.center, false);
-            lostFont.setColor(Color.WHITE);
-        }
+
+        BitmapFont lostFont = assets.font(48f);
+        lostFont.setColor(1f, 0.4f, 0.3f, 1f);
+        lostFont.draw(batch, "RINGS ARE NO LONGER LOST ON DEATH", 0, cy - 10, WORLD_WIDTH, Align.center, false);
+        lostFont.setColor(Color.WHITE);
+
 
         BitmapFont totalFont = assets.font(48f);
         totalFont.draw(batch, "TOTAL RINGS : " + GameData.getRings(), 0, cy + 100, WORLD_WIDTH, Align.center, false);

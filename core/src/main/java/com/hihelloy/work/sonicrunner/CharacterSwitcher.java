@@ -3,11 +3,6 @@ package com.hihelloy.work.sonicrunner;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 
-/**
- * Cycles through {@link Character#values()} when the player presses "5" on a
- * keyboard, or taps the screen 4 times within a 2 second window (the gesture
- * used on touch-only platforms like iOS/Android where there's no "5" key).
- */
 public class CharacterSwitcher {
 
     private static final float TAP_WINDOW_SECONDS = 2f;
@@ -24,7 +19,6 @@ public class CharacterSwitcher {
         return order[index];
     }
 
-    /** Call once per frame. Returns true the frame the selected character changes. */
     public boolean update(float delta) {
         elapsed += delta;
         boolean changed = false;
@@ -61,9 +55,6 @@ public class CharacterSwitcher {
     }
 
     private void advance() {
-        // Skip locked characters. Bounded by order.length so this always
-        // terminates -- Sonic is always unlocked, so worst case we land
-        // back where we started.
         for (int i = 0; i < order.length; i++) {
             index = (index + 1) % order.length;
             if (GameData.isUnlocked(order[index])) break;

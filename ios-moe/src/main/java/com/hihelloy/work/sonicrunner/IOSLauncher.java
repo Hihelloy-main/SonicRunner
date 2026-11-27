@@ -6,7 +6,6 @@ import com.badlogic.gdx.backends.iosmoe.IOSApplicationConfiguration;
 import org.moe.natj.general.Pointer;
 import com.hihelloy.work.sonicrunner.SonicRunner;
 
-/** Launches the iOS (Multi-Os Engine) application. */
 public class IOSLauncher extends IOSApplication.Delegate {
     protected IOSLauncher(Pointer peer) {
         super(peer);

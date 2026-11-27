@@ -3,10 +3,6 @@ package com.hihelloy.work.sonicrunner;
 import com.badlogic.gdx.Game;
 import com.hihelloy.work.sonicrunner.screens.DisclaimerScreen;
 
-/**
- * Entry point shared by every platform. Loads the shared assets once and
- * starts the game on the disclaimer screen.
- */
 public class SonicRunner extends Game {
 
     private Assets assets;
@@ -34,12 +30,6 @@ public class SonicRunner extends Game {
         if (assets != null) assets.dispose();
     }
 
-    /**
-     * Called when the app loses focus, is backgrounded (mobile), or a
-     * browser tab is hidden (web) -- exactly the moments a player might
-     * "log out" without a clean shutdown, so the ring wallet gets an extra
-     * explicit save here on top of flushing on every individual change.
-     */
     @Override
     public void pause() {
         super.pause();

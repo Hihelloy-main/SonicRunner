@@ -9,12 +9,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
 
-/**
- * Loads and owns every texture, sound and font used by the game.
- * Kept deliberately simple (no AssetManager) since the whole asset set is
- * small enough to load synchronously on every supported backend, including
- * the web (TeaVM) target where background asset streaming is more limited.
- */
 public class Assets implements Disposable {
 
     public Texture chemicalBg;
@@ -46,7 +40,6 @@ public class Assets implements Disposable {
     public Sound ringSfx;
     public Music citySong;
 
-    /** The raw font atlas, kept at a large base size and scaled per use. */
     private BitmapFont maniaFont;
     private static final float FONT_BASE_SIZE = 100f;
 
@@ -75,17 +68,13 @@ public class Assets implements Disposable {
         motobugSheet = new Texture(Gdx.files.internal("graphics/motobug.png"));
         motobugSheet.setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
 
-        // sonic.png is an 8x2 grid: row 0 = run (8 frames), row 1 = jump (8 frames).
         TextureRegion[][] sonicGrid = TextureRegion.split(sonicSheet,
             sonicSheet.getWidth() / 8, sonicSheet.getHeight() / 2);
         sonicRun = sonicGrid[0];
         sonicJump = sonicGrid[1];
-        // The game uses a y-down camera, so every region needs its V axis flipped
-        // or the sprites render upside-down.
         for (TextureRegion r : sonicRun) r.flip(false, true);
         for (TextureRegion r : sonicJump) r.flip(false, true);
 
-        // tails.png is an 8x2 grid: row 0 = run, row 1 = fly (used as the "jump" pose).
         TextureRegion[][] tailsGrid = TextureRegion.split(tailsSheet,
             tailsSheet.getWidth() / 8, tailsSheet.getHeight() / 2);
         tailsRun = tailsGrid[0];
@@ -93,7 +82,6 @@ public class Assets implements Disposable {
         for (TextureRegion r : tailsRun) r.flip(false, true);
         for (TextureRegion r : tailsJump) r.flip(false, true);
 
-        // knuckles.png is a 4x2 grid: row 0 = run, row 1 = glide (used as the "jump" pose).
         TextureRegion[][] knucklesGrid = TextureRegion.split(knucklesSheet,
             knucklesSheet.getWidth() / 4, knucklesSheet.getHeight() / 2);
         knucklesRun = knucklesGrid[0];
@@ -101,10 +89,6 @@ public class Assets implements Disposable {
         for (TextureRegion r : knucklesRun) r.flip(false, true);
         for (TextureRegion r : knucklesJump) r.flip(false, true);
 
-        // silver.png is a 4x4 grid: row 0 = run, row 1 = jump, row 2 = fly,
-        // row 3 = telekinesis cast. Generated from a single reference pose
-        // via lean/squash/tint transforms (see the sheet's own history) since
-        // only one official-looking frame was available to work from.
         TextureRegion[][] silverGrid = TextureRegion.split(silverSheet,
             silverSheet.getWidth() / 4, silverSheet.getHeight() / 4);
         silverRun = silverGrid[0];
@@ -116,8 +100,6 @@ public class Assets implements Disposable {
         for (TextureRegion r : silverFly) r.flip(false, true);
         for (TextureRegion r : silverTelekinesis) r.flip(false, true);
 
-        // ring.png and motobug.png are single-row strips; widths don't always
-        // divide evenly, so frames are sliced by rounded pixel offsets.
         ringSpin = sliceRow(ringSheet, 16);
         motobugRun = sliceRow(motobugSheet, 5);
 
@@ -135,7 +117,6 @@ public class Assets implements Disposable {
         maniaFont.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
     }
 
-    /** Splits a single-row sprite strip into {@code frameCount} regions of (near) equal width. */
     private static TextureRegion[] sliceRow(Texture sheet, int frameCount) {
         TextureRegion[] frames = new TextureRegion[frameCount];
         int height = sheet.getHeight();
@@ -144,14 +125,13 @@ public class Assets implements Disposable {
         for (int i = 0; i < frameCount; i++) {
             int nextX = Math.round((float) width * (i + 1) / frameCount);
             TextureRegion region = new TextureRegion(sheet, prevX, 0, nextX - prevX, height);
-            region.flip(false, true); // match the y-down camera
+            region.flip(false, true);
             frames[i] = region;
             prevX = nextX;
         }
         return frames;
     }
 
-    /** Returns a font instance scaled to the requested pixel size. Do not dispose the result. */
     public BitmapFont font(float size) {
         maniaFont.getData().setScale(size / FONT_BASE_SIZE);
         return maniaFont;
@@ -175,22 +155,14 @@ public class Assets implements Disposable {
         }
     }
 
-    /** Flight animation frames -- only meaningful for Silver, but every
-     *  character has a sensible fallback so callers don't need to branch. */
     public TextureRegion[] flyFrames(Character character) {
         return character == Character.SILVER ? silverFly : jumpFrames(character);
     }
 
-    /** Telekinesis-cast animation frames -- only meaningful for Silver. */
     public TextureRegion[] telekinesisFrames(Character character) {
         return character == Character.SILVER ? silverTelekinesis : jumpFrames(character);
     }
 
-    /**
-     * Per-character scale multiplier applied to raw sprite pixels. The
-     * source sheets were drawn at very different native resolutions, so each
-     * needs its own factor to end up roughly Sonic's in-game height.
-     */
     public float scaleFor(Character character) {
         switch (character) {
             case TAILS: return 5.25f;
@@ -200,8 +172,6 @@ public class Assets implements Disposable {
         }
     }
 
-    /** Seconds per frame for the running animation. Sonic's 8-frame sprint is much
-     *  quicker than Tails'/Knuckles' smaller frame counts, so each needs its own pace. */
     public float runFrameDuration(Character character) {
         switch (character) {
             case TAILS: return 1f / 15f;
@@ -211,10 +181,6 @@ public class Assets implements Disposable {
         }
     }
 
-    /** Seconds per frame for the "jump" animation (Sonic's quick spin, Tails'
-     *  flying, Knuckles' glide, or Silver's jump arc) — these read very
-     *  differently, so each gets its own pace rather than sharing Sonic's
-     *  fast 100fps spin timing. */
     public float jumpFrameDuration(Character character) {
         switch (character) {
             case TAILS: return 1f / 12f;

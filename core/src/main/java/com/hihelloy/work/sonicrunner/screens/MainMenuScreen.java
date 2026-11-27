@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -25,7 +25,6 @@ import com.hihelloy.work.sonicrunner.entities.Player;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_HEIGHT;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_WIDTH;
 
-/** Idle title screen: scrolling background/platforms and the selected character running in place. */
 public class MainMenuScreen extends ScreenAdapter {
 
     private static final float BG_PIECE_WIDTH = 1920f;
@@ -35,8 +34,9 @@ public class MainMenuScreen extends ScreenAdapter {
     private static final float PLATFORM_SCALE = 4f;
     private static final float GROUND_TOP_Y = 832f;
 
-    private static final float SHOP_BUTTON_SIZE = 100f;
-    private static final float SHOP_BUTTON_MARGIN = 30f;
+    private static final float SHOP_BUTTON_SIZE = 210f;
+    private static final float SHOP_BUTTON_MARGIN = 44f;
+    private static final float SHOP_BUTTON_TOUCH_PADDING = 28f;
 
     private final SonicRunner game;
     private final Assets assets;
@@ -87,6 +87,11 @@ public class MainMenuScreen extends ScreenAdapter {
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_6)) {
             game.setScreen(new ShopScreen(game));
+            return;
+        }
+
+        if (PlatformUtils.isCoopAvailable() && Gdx.input.isKeyJustPressed(Input.Keys.C)) {
+            game.setScreen(new CoopGameScreen(game));
             return;
         }
 
@@ -152,7 +157,14 @@ public class MainMenuScreen extends ScreenAdapter {
             batch.draw(pixel, btn.x, btn.y, btn.width, btn.height);
             batch.setColor(Color.WHITE);
             BitmapFont shopIcon = assets.font(48f);
-            shopIcon.draw(batch, "$", btn.x, btn.y + btn.height / 2f + 18, btn.width, Align.center, false);
+            shopIcon.draw(batch, "$", btn.x, btn.y + btn.height * 0.68f, btn.width, Align.center, false);
+        }
+
+        if (PlatformUtils.isCoopAvailable()) {
+            BitmapFont coopHint = assets.font(24f);
+            coopHint.setColor(0.6f, 0.9f, 1f, 1f);
+            coopHint.draw(batch, "Press C for 2-player Co-op", 0, 130, WORLD_WIDTH - 20, Align.right, false);
+            coopHint.setColor(Color.WHITE);
         }
 
         batch.end();
@@ -164,8 +176,11 @@ public class MainMenuScreen extends ScreenAdapter {
     }
 
     private boolean touchedShopButton() {
-        Vector3 world = camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
-        return shopButtonBounds().contains(world.x, world.y);
+        Vector2 world = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
+        Rectangle bounds = shopButtonBounds();
+        float pad = SHOP_BUTTON_TOUCH_PADDING;
+        return world.x >= bounds.x - pad && world.x <= bounds.x + bounds.width + pad
+            && world.y >= bounds.y - pad && world.y <= bounds.y + bounds.height + pad;
     }
 
     private void scrollBackground(float delta) {

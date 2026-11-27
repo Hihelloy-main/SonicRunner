@@ -5,7 +5,6 @@ import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hihelloy.work.sonicrunner.SonicRunner;
 
-/** Launches the desktop (LWJGL2) application. */
 public class Lwjgl2Launcher {
     public static void main(String[] args) {
         createApplication();
@@ -20,7 +19,6 @@ public class Lwjgl2Launcher {
         configuration.title = "SonicRunner";
         configuration.width = 640;
         configuration.height = 480;
-        //// This prevents a confusing error that would appear after exiting normally.
         configuration.forceExit = false;
 
         for (int size : new int[] { 128, 64, 32, 16 }) {

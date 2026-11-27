@@ -64,7 +64,6 @@ public class DisclaimerScreen extends ScreenAdapter {
 
             batch.end();
 
-
             if (introTimer >= 2f) {
                 showingIntro = false;
             }

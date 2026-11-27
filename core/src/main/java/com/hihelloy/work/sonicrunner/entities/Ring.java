@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.hihelloy.work.sonicrunner.Assets;
 
-/** A spinning collectible ring. */
 public class Ring {
 
     private static final float SCALE = 4f;

@@ -12,7 +12,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -29,7 +29,6 @@ import com.hihelloy.work.sonicrunner.entities.Ring;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_HEIGHT;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_WIDTH;
 
-/** The endless-runner gameplay screen. Rings are both the on-screen objective and the game's only currency. */
 public class GameScreen extends ScreenAdapter {
 
     private static final float BG_PIECE_WIDTH = 1920f;
@@ -41,9 +40,10 @@ public class GameScreen extends ScreenAdapter {
     private static final int RING_PICKUP_REWARD = 1;
     private static final int MOTOBUG_KILL_REWARD = 10;
 
-    private static final float BUTTON_SIZE = 100f;
-    private static final float BUTTON_MARGIN = 30f;
-    private static final float BUTTON_GAP = 20f;
+    private static final float BUTTON_SIZE = 210f;
+    private static final float BUTTON_MARGIN = 44f;
+    private static final float BUTTON_GAP = 70f;
+    private static final float BUTTON_TOUCH_PADDING = 28f;
 
     private static final float DOUBLE_JUMP_WINDOW = 1f;
     private static final float STOP_FLIGHT_COOLDOWN = 2f;
@@ -87,7 +87,6 @@ public class GameScreen extends ScreenAdapter {
     private boolean gameOver = false;
     private boolean paused = false;
 
-    /** A telekinesis kill: a beam of fire descending from off-screen to strike a Motobug. */
     private static final class FireStrike {
         final float x;
         final float targetY;
@@ -156,24 +155,18 @@ public class GameScreen extends ScreenAdapter {
             BUTTON_SIZE, BUTTON_SIZE);
     }
 
-    /** Bottom-right, Silver's telekinesis button -- unlike pause/shop this always
-     *  renders and always needs an actual click/tap, on every platform. */
     private Rectangle telekinesisButtonBounds() {
         return new Rectangle(WORLD_WIDTH - BUTTON_MARGIN - BUTTON_SIZE, WORLD_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE,
             BUTTON_SIZE, BUTTON_SIZE);
     }
 
     private boolean touchedButton(Rectangle bounds) {
-        Vector3 world = camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
-        return bounds.contains(world.x, world.y);
+        Vector2 world = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
+        float pad = BUTTON_TOUCH_PADDING;
+        return world.x >= bounds.x - pad && world.x <= bounds.x + bounds.width + pad
+            && world.y >= bounds.y - pad && world.y <= bounds.y + bounds.height + pad;
     }
 
-    /**
-     * Handles pause and shop input every frame, regardless of paused state.
-     * Shop takes priority: pressing "6"/tapping the shop button opens the
-     * shop (pausing first if needed) before anything else is considered,
-     * so it works whether the game is currently running or already paused.
-     */
     private void handleGlobalInput() {
         if (gameOver) return;
 
@@ -190,8 +183,6 @@ public class GameScreen extends ScreenAdapter {
         boolean escapePressed = Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE);
 
         if (paused) {
-            // Desktop/web: Escape toggles back out. Mobile: tap anywhere (that
-            // isn't a button) to resume, since there's no keyboard.
             if (escapePressed || (touchDevice && Gdx.input.justTouched())) {
                 setPaused(false);
             }
@@ -220,10 +211,6 @@ public class GameScreen extends ScreenAdapter {
         boolean touchedTelekinesis = player.getCharacter().hasPsychokinesis()
             && Gdx.input.justTouched() && touchedButton(telekinesisButtonBounds());
 
-        // Right Shift or a screen tap (excluding the telekinesis button) manually
-        // ends Silver's flight early, rate-limited to once per 2 seconds. The tap
-        // that stops flight is consumed here so it doesn't also register as a
-        // jump/double-jump this same frame.
         boolean stopFlightRequested = Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_RIGHT)
             || (Gdx.input.justTouched() && !touchedTelekinesis);
         boolean flightStopped = false;
@@ -310,8 +297,6 @@ public class GameScreen extends ScreenAdapter {
         float speed = gameSpeed < 3000f ? gameSpeed + 300f : gameSpeed;
         for (int i = motobugs.size - 1; i >= 0; i--) {
             Motobug m = motobugs.get(i);
-            // Motobugs being lifted by telekinesis hold their position instead
-            // of continuing to scroll with the world.
             if (!m.isBeingDestroyed()) {
                 m.pos.x -= speed * delta;
             }
@@ -348,8 +333,6 @@ public class GameScreen extends ScreenAdapter {
         GameData.addRings(amount);
     }
 
-    /** Silver's telekinesis: lifts every nearby Motobug, then a bolt of fire drops from
-     *  the sky to finish each one off. */
     private void triggerTelekinesis() {
         if (telekinesisCooldown > 0f) return;
 
@@ -398,9 +381,6 @@ public class GameScreen extends ScreenAdapter {
             }
 
             if (GameData.consumeExtraLife()) {
-                // Chili Dog save: respawn on the spot, keep the run going exactly
-                // as it was -- no position reset, no ring loss, just remove the
-                // enemy that hit us so it can't immediately kill again.
                 assets.hyperRingSfx.play(0.5f);
                 m.dead = true;
                 player.showPopup("SAVED!", 1.5f);
@@ -410,14 +390,9 @@ public class GameScreen extends ScreenAdapter {
             assets.hurtSfx.play(0.5f);
             assets.citySong.pause();
 
-            // Rings collected this run are already saved (every pickup flushes
-            // to persistent storage immediately) -- this only applies the death
-            // penalty on top of that already-safe total.
-            int ringsLost = Math.min(MathUtils.random(0, 100), GameData.getRings());
-            GameData.addRings(-ringsLost);
 
             gameOver = true;
-            game.setScreen(new GameOverScreen(game, ringsThisRun, ringsLost));
+            game.setScreen(new GameOverScreen(game, ringsThisRun));
         }
     }
 
@@ -471,9 +446,6 @@ public class GameScreen extends ScreenAdapter {
         characterFont.draw(batch, player.getCharacter().displayName(), 0, characterLabelY, WORLD_WIDTH - 20, Align.right, false);
 
         if (touchDevice) {
-            // The shop button stays reachable even while paused; the pause
-            // button hides itself once paused since "tap anywhere" already
-            // covers resuming and a redundant pause button would be confusing.
             drawIconButton(shopButtonBounds(), "$", 0.5f);
             if (!paused) drawIconButton(pauseButtonBounds(), "II", 0.5f);
         }
@@ -489,7 +461,6 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    /** A beam of fire dropping from the top of the screen to strike a telekinesis target. */
     private void drawFireStrikes(SpriteBatch batch) {
         for (FireStrike fs : fireStrikes) {
             float t = Math.min(1f, fs.elapsed / FIRE_STRIKE_DURATION);
@@ -511,13 +482,12 @@ public class GameScreen extends ScreenAdapter {
         }
     }
 
-    /** Draws a small translucent square button with a single mania-font glyph as its icon. */
     private void drawIconButton(Rectangle btn, String glyph, float bgAlpha) {
         batch.setColor(0f, 0f, 0f, bgAlpha);
         batch.draw(pixel, btn.x, btn.y, btn.width, btn.height);
         batch.setColor(Color.WHITE);
         BitmapFont icon = assets.font(56f);
-        icon.draw(batch, glyph, btn.x, btn.y + btn.height / 2f + 20, btn.width, Align.center, false);
+        icon.draw(batch, glyph, btn.x, btn.y + btn.height * 0.7f, btn.width, Align.center, false);
     }
 
     private void drawPauseOverlay(SpriteBatch batch) {

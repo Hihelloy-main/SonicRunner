@@ -12,7 +12,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -25,7 +25,6 @@ import com.hihelloy.work.sonicrunner.SonicRunner;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_HEIGHT;
 import static com.hihelloy.work.sonicrunner.screens.DisclaimerScreen.WORLD_WIDTH;
 
-/** Lets the player spend the persistent ring wallet on character unlocks and items. */
 public class ShopScreen extends ScreenAdapter {
 
     private static final int CARD_COUNT = 4;
@@ -34,8 +33,9 @@ public class ShopScreen extends ScreenAdapter {
     private static final float CARD_GAP = 40f;
     private static final float CARD_TOP = 380f;
 
-    private static final float BACK_BUTTON_SIZE = 90f;
-    private static final float BACK_BUTTON_MARGIN = 30f;
+    private static final float BACK_BUTTON_SIZE = 220f;
+    private static final float BACK_BUTTON_MARGIN = 44f;
+    private static final float BACK_BUTTON_TOUCH_PADDING = 32f;
 
     private final SonicRunner game;
     private final Assets assets;
@@ -48,12 +48,10 @@ public class ShopScreen extends ScreenAdapter {
     private String message = "";
     private float messageTimer = 0f;
 
-    /** Opens the shop, returning to the main menu when closed. */
     public ShopScreen(SonicRunner game) {
         this(game, null);
     }
 
-    /** Opens the shop, returning to {@code returnTo} (e.g. a paused GameScreen) when closed. */
     public ShopScreen(SonicRunner game, Screen returnTo) {
         this.game = game;
         this.returnTo = returnTo;
@@ -65,7 +63,6 @@ public class ShopScreen extends ScreenAdapter {
         this.shapes = new ShapeRenderer();
     }
 
-    /** Card 0=Tails, 1=Knuckles, 2=Silver, 3=Chili Dog. */
     private Rectangle cardBounds(int index) {
         float startX = (WORLD_WIDTH - (CARD_WIDTH * CARD_COUNT + CARD_GAP * (CARD_COUNT - 1))) / 2f;
         return new Rectangle(startX + index * (CARD_WIDTH + CARD_GAP), CARD_TOP, CARD_WIDTH, CARD_HEIGHT);
@@ -114,7 +111,7 @@ public class ShopScreen extends ScreenAdapter {
 
         if (PlatformUtils.hasOnScreenButtons()) {
             BitmapFont backFont = assets.font(48f);
-            backFont.draw(batch, "<", BACK_BUTTON_MARGIN, BACK_BUTTON_MARGIN + BACK_BUTTON_SIZE / 2f + 18,
+            backFont.draw(batch, "<", BACK_BUTTON_MARGIN, BACK_BUTTON_MARGIN + BACK_BUTTON_SIZE * 0.68f,
                 BACK_BUTTON_SIZE, Align.center, false);
         }
 
@@ -188,11 +185,15 @@ public class ShopScreen extends ScreenAdapter {
 
         if (!Gdx.input.justTouched()) return;
 
-        Vector3 world = camera.unproject(new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0));
+        Vector2 world = viewport.unproject(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
 
         if (PlatformUtils.hasOnScreenButtons()) {
-            Rectangle back = new Rectangle(BACK_BUTTON_MARGIN, BACK_BUTTON_MARGIN, BACK_BUTTON_SIZE, BACK_BUTTON_SIZE);
-            if (back.contains(world.x, world.y)) {
+            float pad = BACK_BUTTON_TOUCH_PADDING;
+            boolean hitBack = world.x >= BACK_BUTTON_MARGIN - pad
+                && world.x <= BACK_BUTTON_MARGIN + BACK_BUTTON_SIZE + pad
+                && world.y >= BACK_BUTTON_MARGIN - pad
+                && world.y <= BACK_BUTTON_MARGIN + BACK_BUTTON_SIZE + pad;
+            if (hitBack) {
                 goBack();
                 return;
             }

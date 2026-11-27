@@ -1,6 +1,5 @@
 package com.hihelloy.work.sonicrunner;
 
-/** The playable characters, cycled through by {@link CharacterSwitcher}. */
 public enum Character {
     SONIC,
     TAILS,
@@ -16,7 +15,6 @@ public enum Character {
         }
     }
 
-    /** Ring cost to unlock this character. Sonic is always free (0). */
     public int unlockCost() {
         switch (this) {
             case SONIC: return 0;
@@ -25,7 +23,6 @@ public enum Character {
         }
     }
 
-    /** Only Silver can fly (double-jump) and use telekinesis. */
     public boolean hasPsychokinesis() {
         return this == SILVER;
     }

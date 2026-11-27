@@ -9,15 +9,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.hihelloy.work.sonicrunner.Assets;
 import com.hihelloy.work.sonicrunner.Character;
 
-/**
- * The character currently being controlled -- Sonic, Tails, Knuckles, or
- * Silver (see {@link Character}). Handles gravity-driven jumping and the
- * run/jump animation pair, and can switch between characters at runtime
- * (see {@link #setCharacter}) without resetting position, velocity, or run
- * state. Silver additionally gets a timed flight state (see
- * {@link #startFlying()}) and a telekinesis cast animation (see
- * {@link #startTelekinesisCast()}).
- */
 public class Player {
 
     private static final float GRAVITY = 3100f;
@@ -31,7 +22,6 @@ public class Player {
 
     private static final float CAST_DURATION = 0.5f;
 
-    /** Center position, in a top-left-origin / y-down coordinate space. */
     public final Vector2 pos = new Vector2();
     public float width;
     public float height;
@@ -55,7 +45,6 @@ public class Player {
     private boolean casting = false;
     private float castTimeRemaining = 0f;
 
-    /** Floating "+1" / "x2" style popup shown above the player after a ring or enemy hit. */
     public String popupText = "";
     private float popupTimer = 0f;
 
@@ -66,7 +55,6 @@ public class Player {
         this.pos.y = restingCenterY();
     }
 
-    /** Swaps the active character's sprites in place; position/velocity/run state is untouched. */
     public void setCharacter(Character character, Assets assets) {
         this.character = character;
         float scale = assets.scaleFor(character);
@@ -77,7 +65,6 @@ public class Player {
         this.width = newWidth;
         this.height = newHeight;
         if (grounded) {
-            // Keep feet planted on the ground when height changes between characters.
             this.pos.y = restingCenterY();
         }
 
@@ -115,7 +102,6 @@ public class Player {
         return grounded;
     }
 
-    /** Starts Silver's timed flight (double-jump). No-op for other characters or if already flying. */
     public void startFlying() {
         if (character != Character.SILVER || flying) return;
         flying = true;
@@ -131,9 +117,6 @@ public class Player {
         return flying;
     }
 
-    /** Manually ends flight early (e.g. Right Shift / a screen tap). Falls under
-     *  normal gravity from wherever the player currently is, same as when the
-     *  flight timer simply runs out. No-op if not currently flying. */
     public void stopFlying() {
         if (!flying) return;
         flying = false;
@@ -144,7 +127,6 @@ public class Player {
         return flightTimeRemaining;
     }
 
-    /** Plays Silver's brief telekinesis-cast pose. Purely visual; doesn't affect physics. */
     public void startTelekinesisCast() {
         if (character != Character.SILVER) return;
         casting = true;
